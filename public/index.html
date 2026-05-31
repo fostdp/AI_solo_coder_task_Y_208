@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>莎士比亚戏剧地理信息可视化 — Literary GIS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-left">
+      <h1 class="app-title">🎭 Shakespeare Literary GIS</h1>
+      <span class="app-subtitle">莎士比亚戏剧地理信息可视化系统</span>
+    </div>
+    <div class="header-right">
+      <div class="stat-group">
+        <div class="stat"><span id="statPlays">0</span><small>戏剧</small></div>
+        <div class="stat"><span id="statLocations">0</span><small>地点</small></div>
+        <div class="stat"><span id="statScenes">0</span><small>场景</small></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <aside class="sidebar sidebar-left">
+      <section class="panel">
+        <h2 class="panel-title">📚 剧目选择</h2>
+        <div class="play-filter">
+          <select id="genreFilter">
+            <option value="all">全部类型</option>
+            <option value="Comedy">喜剧</option>
+            <option value="Tragedy">悲剧</option>
+            <option value="Romance">传奇</option>
+          </select>
+          <input type="text" id="playSearch" placeholder="🔍 搜索戏剧..." class="search-input">
+        </div>
+        <div id="genreStats" class="genre-stats"></div>
+        <div id="playList" class="play-list"></div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">� 戏剧信息</h2>
+        <div id="playInfoContent">
+          <p class="placeholder">请选择一部戏剧开始探索</p>
+        </div>
+      </section>
+    </aside>
+
+    <div class="map-container">
+      <canvas id="mapCanvas"></canvas>
+      <div id="tooltip" class="tooltip"></div>
+
+      <div id="currentSceneInfo" class="scene-info-overlay">
+        <div class="scene-info-act" id="currentActScene">等待开始...</div>
+        <div class="scene-info-location" id="currentLocation"></div>
+        <div class="scene-info-desc" id="currentDescription"></div>
+      </div>
+
+      <div class="timeline-control">
+        <div class="timeline-bar">
+          <span id="timelineStart" class="timeline-label"></span>
+          <div class="timeline-track">
+            <div class="timeline-progress" id="timelineProgressBar"></div>
+            <div class="timeline-markers" id="timelineMarkers"></div>
+            <input type="range" id="timelineSlider" min="0" max="100" value="0" class="timeline-slider">
+          </div>
+          <span id="timelineEnd" class="timeline-label"></span>
+        </div>
+        <div class="timeline-actions">
+          <button id="btnReset" class="btn btn-icon" title="重置">⏮</button>
+          <button id="btnPlay" class="btn btn-primary" title="播放">▶</button>
+          <button id="btnPause" class="btn btn-icon" title="暂停">⏸</button>
+          <span id="progressText" class="progress-text">0 / 0 场景</span>
+          <label class="speed-control">
+            速度 <input type="range" id="speedRange" min="0.25" max="4" step="0.25" value="1">
+            <span id="speedValue">1x</span>
+          </label>
+          <label class="toggle-control">
+            <input type="checkbox" id="showPaths" checked> 轨迹
+          </label>
+          <label class="toggle-control">
+            <input type="checkbox" id="showHeatmap"> 热力图
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <aside class="sidebar sidebar-right">
+      <section class="panel">
+        <h2 class="panel-title">🎬 场景详情</h2>
+        <div id="sceneContent">
+          <p class="placeholder">播放动画以查看场景详情</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">� 地点分布</h2>
+        <div id="locationList">
+          <p class="placeholder">请选择一部戏剧查看地点分布</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">🗺️ 叙事弧线</h2>
+        <div id="narrativeArc">
+          <p class="placeholder">选择戏剧后查看叙事弧线</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">🔄 地名变体</h2>
+        <div id="variantInfo">
+          <p class="placeholder">选择戏剧后查看地名变体</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">✈️ 空间轨迹</h2>
+        <div id="routeContent">
+          <p class="placeholder">播放动画以查看空间移动轨迹</p>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="app-footer">
+    <section class="nlp-panel">
+      <h3 class="nlp-title">� 文本地名识别</h3>
+      <div class="nlp-input-group">
+        <textarea id="nlpText" rows="2" placeholder="输入莎士比亚戏剧文本进行地名识别..."></textarea>
+        <button id="btnAnalyze" class="btn btn-primary">分析</button>
+      </div>
+      <div id="nlpResults">
+        <p class="placeholder">输入文本并点击分析按钮</p>
+      </div>
+    </section>
+  </footer>
+
+  <script src="/js/mapRenderer.js"></script>
+  <script src="/js/animationController.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
